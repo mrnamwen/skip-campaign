@@ -1,0 +1,34 @@
+<Project>
+  <!-- Standalone build for the server half: Server/<id>.csproj compiles the shared root *.cs and Server/*.cs against
+       a LocalExile checkout (LocalExileRoot), and copies mod.json, settings.json and icon.png beside the DLL.
+       Client/ has its own empty Directory.Build.props so it never imports these server references. -->
+  <PropertyGroup>
+    <LocalExileRoot Condition="'$(LocalExileRoot)' == ''">$(MSBuildThisFileDirectory)..\LocalExile\</LocalExileRoot>
+    <LocalExileDir>$([MSBuild]::EnsureTrailingSlash('$(LocalExileRoot)'))</LocalExileDir>
+    <ModId>$(MSBuildProjectName.ToLowerInvariant())</ModId>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>$(ModId)</AssemblyName>
+    <OutputPath Condition="'$(ModReleaseOutput)' != ''">$(ModReleaseOutput)</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Client\**;Leagues\**;sql\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" Link="Shared\%(Filename)%(Extension)" />
+    <None Include="$(MSBuildThisFileDirectory)mod.json" Link="mod.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)settings.json" Link="settings.json" Condition="Exists('$(MSBuildThisFileDirectory)settings.json')" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)icon.png" Link="icon.png" Condition="Exists('$(MSBuildThisFileDirectory)icon.png')" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(LocalExileDir)src\GameServer.Modding\GameServer.Modding.csproj" Private="false" />
+    <ProjectReference Include="$(LocalExileDir)src\GameServer.Gateway\GameServer.Gateway.csproj" Private="false" />
+    <ProjectReference Include="$(LocalExileDir)src\GameServer.Core\GameServer.Core.csproj" Private="false" />
+    <ProjectReference Include="$(LocalExileDir)Modules\Core\Game\Game.csproj" Private="false" />
+  </ItemGroup>
+</Project>

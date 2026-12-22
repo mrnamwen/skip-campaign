@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "settings": {
+    "enabled": {
+      "type": "bool",
+      "default": true,
+      "label": "Enable Skip Campaign",
+      "description": "Allows players who check Skip Campaign during character creation (or run /skipcampaign apply) to start directly in endgame. A character created with Skip Campaign starts with no items: no weapon, gem, flasks or scrolls."
+    },
+    "requireLeagueCompletion": {
+      "type": "bool",
+      "default": false,
+      "label": "Require Prior League Completion",
+      "description": "When enabled, requires at least one living character in the exact same league (respecting SSF and Hardcore death isolation) at or above the completion level, in Karui Shores, or in endgame maps (MapWorlds*)."
+    },
+    "startingAreaId": {
+      "type": "text",
+      "default": "2_11_endgame_town",
+      "minLength": 1,
+      "label": "Starting Town Area Id",
+      "description": "WorldAreas town Id assigned as LastTown before first area login (default: Karui Shores 2_11_endgame_town). An Id that is not a town is ignored and the default used."
+    },
+    "startingLevel": {
+      "type": "integer",
+      "default": 68,
+      "min": 1,
+      "max": 100,
+      "label": "Starting Character Level",
+      "description": "Initial character level applied before S->C 0x15 / 0x13 character creation completes."
+    },
+    "grantCampaignPassiveBooks": {
+      "type": "bool",
+      "default": true,
+      "label": "Grant Campaign Passive & Refund Books",
+      "description": "Applies all Acts 1-10 campaign Book of Skill (+23 passive points) and refund-only Book of Regrets quest flags (Bandits are left open so you can still choose)."
+    },
+    "grantAscendancyTrials": {
+      "type": "bool",
+      "default": true,
+      "label": "Grant Campaign Ascendancy Trials",
+      "description": "Completes the Normal, Cruel and Merciless Trials of Ascendancy, synchronizes Labyrinth quest tracker and league trial flags, and awards those Labyrinths' ascendancy points (6 points) on first login. The ascendancy class is still chosen in a Labyrinth."
+    },
+    "startingGold": {
+      "type": "integer",
+      "default": 50000,
+      "min": 0,
+      "max": 10000000,
+      "label": "Starting Gold",
+      "description": "Gold credited atomically once per skipped character to the player's shared league stash on first login: players can repeat it with new characters. Set 0 on a shared server."
+    },
+    "refundPoints": {
+      "type": "integer",
+      "default": 20,
+      "min": 0,
+      "max": 255,
+      "label": "Starting Refund Points",
+      "description": "Minimum passive refund points ensured for skipped characters on first login."
+    }
+  }
+}

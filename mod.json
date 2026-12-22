@@ -1,0 +1,44 @@
+{
+  "id": "skip-campaign",
+  "name": "Skip Campaign",
+  "description": "Adds an opt-in Skip Campaign toggle to character creation (with LECE) and /skipcampaign fallback so eligible characters start directly in Karui Shores with campaign quest flags, Pantheon gods, Lilly Roth unlocks, passive and refund books, Kitava penalties, waypoints, refund points, and ascendancy trials applied.",
+  "author": "mrnamwen",
+  "version": "1.2.4",
+  "compatibleClientVersions": [
+    "0.7.3-beta",
+    "0.8.0-beta",
+    "0.9.0-beta",
+    "0.9.1-beta"
+  ],
+  "kind": "feature",
+  "depends": [
+    "Game"
+  ],
+  "leagues": "all",
+  "enabled": true,
+  "nativeClient": {
+    "required": false,
+    "sdkVersionRange": ">=1.6.11 <2.0.0",
+    "supportedBuilds": [
+      "3.29.3d",
+      "3.29.3c"
+    ],
+    "assembly": "skip-campaign.Client.dll",
+    "payloadDir": "client-assets",
+    "overlays": [
+      "Metadata/UI/Mods/skip-campaign/CreateCharacterSkipBar.ui"
+    ],
+    "replaces": [],
+    "rawAccess": false,
+    "customOpcodes": [],
+    "gealBuiltins": [],
+    "customControls": [],
+    "contentRegistries": [],
+    "serverHalf": {
+      "id": "skip-campaign",
+      "minVersion": "1.0.0",
+      "supportsGracefulFallback": true,
+      "channelName": "skip-campaign"
+    }
+  }
+}

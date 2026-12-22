@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Project mod built via mods/Directory.Build.props against LocalExile (GameServer.Modding, Gateway, Core, Game).
+       The optional LECE (formerly NativeMods) client plugin lives under Client/ with its own Directory.Build.props and project,
+       and its UI layout overlay lives under client-assets/. -->
+
+</Project>

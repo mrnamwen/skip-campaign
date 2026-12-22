@@ -1,0 +1,105 @@
+name: Check and draft mod release
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    tags: ['*-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: mod
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: LocalExile/LocalExile
+          ref: v0.9.1-beta
+          path: LocalExile
+          sparse-checkout: |
+            src/GameServer.Core
+            src/GameServer.Data
+            src/GameServer.Gateway
+            src/GameServer.Modding
+            src/GameServer.Storage
+            Modules/Core/Game
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: LocalExile/Archives
+          ref: 2cb219fd2fd165ead5074123785c47a1dd3493b0
+          path: Archives
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: >-
+          python -m pip install --ignore-installed --only-binary=:all: --require-hashes
+          -r Archives/catalogue/requirements-ci.txt
+      - name: Get the client SDK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p client-sdk
+          gh release download 1.5.0 --repo LocalExile/LocalExile-ClientExtender \
+            --pattern LocalExile.Client.Sdk.1.5.0.nupkg --dir client-sdk
+          echo "f8b65a0d8c49c11b9bba94e741c90418b8d704453181b20d00f527f38344b398  client-sdk/LocalExile.Client.Sdk.1.5.0.nupkg" | sha256sum -c
+      - name: Compile and check the release with Archives
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            python mod/package.py --tag "$GITHUB_REF_NAME" --server LocalExile --archives Archives --client-sdk-feed client-sdk
+          else
+            python mod/package.py --server LocalExile --archives Archives --client-sdk-feed client-sdk
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: |
+            mod/out/*.zip
+            mod/out/*.md
+          if-no-files-found: error
+
+  draft:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    needs: check
+    concurrency: draft-${{ github.ref }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: mod
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: package
+      - name: Create a draft for manual testing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          # Include drafts so retrying a tag never creates another copy.
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')
+          if grep -Fxq -- "$TAG" <<< "$tags"; then
+            echo "::error::A release or draft already exists for this tag. Check Releases before retrying."
+            exit 1
+          fi
+          id="${TAG%-v*}"; version="${TAG##*-v}"
+          name="$(jq -r .name mod/mod.json)"
+          gh release create "$TAG" "package/$id-$version.zip" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --draft --title "$name $version" --notes-file "package/$id-$version.md"

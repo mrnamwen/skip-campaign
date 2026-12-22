@@ -1,0 +1,64 @@
+<Project>
+  <!-- LECE (LocalExile Client Extender) client plugin for skip-campaign: builds skip-campaign.Client.dll.
+       Resolves LocalExile.Client.Sdk from:
+         1. ClientSdkFeed (a folder holding LocalExile.Client.Sdk.1.5.0.nupkg)
+         2. NativeModsRoot (a LocalExile-ClientExtender or legacy NativeMods checkout)
+         3. LocalExile's Client/nativemods-host/LocalExile.Client.Sdk.dll (when present in this workspace)
+       With none present, restore and build do nothing, so building every project under Mods/Source does not fail.
+       Output: ModClientOutput, else <LocalExileRoot>/Client/Mods/skip-campaign/ when LocalExileRoot is given, else bin/. -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>LocalExile.Mods.SkipCampaign.Client</RootNamespace>
+    <AssemblyName>skip-campaign.Client</AssemblyName>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+
+    <NativeModsRoot Condition="'$(NativeModsRoot)' == '' and Exists('$(MSBuildThisFileDirectory)..\..\..\..\LocalExile-ClientExtender\src\LocalExile.Client.Sdk\LocalExile.Client.Sdk.csproj')">$(MSBuildThisFileDirectory)..\..\..\..\LocalExile-ClientExtender\</NativeModsRoot>
+    <NativeModsRoot Condition="'$(NativeModsRoot)' == '' and Exists('$(MSBuildThisFileDirectory)..\..\..\..\NativeMods\src\LocalExile.Client.Sdk\LocalExile.Client.Sdk.csproj')">$(MSBuildThisFileDirectory)..\..\..\..\NativeMods\</NativeModsRoot>
+    <NativeModsDir Condition="'$(NativeModsRoot)' != ''">$([MSBuild]::EnsureTrailingSlash('$(NativeModsRoot)'))</NativeModsDir>
+    <_SdkProjectPath Condition="'$(NativeModsDir)' != ''">$(NativeModsDir)src\LocalExile.Client.Sdk\LocalExile.Client.Sdk.csproj</_SdkProjectPath>
+    <_LocalHostSdkPath>$(MSBuildThisFileDirectory)..\..\..\..\Client\nativemods-host\LocalExile.Client.Sdk.dll</_LocalHostSdkPath>
+
+    <_ClientSdk Condition="'$(_ClientSdk)' == '' and '$(ClientSdkFeed)' != ''">package</_ClientSdk>
+    <_ClientSdk Condition="'$(_ClientSdk)' == '' and Exists('$(_SdkProjectPath)')">project</_ClientSdk>
+    <_ClientSdk Condition="'$(_ClientSdk)' == '' and Exists('$(_LocalHostSdkPath)')">hostdll</_ClientSdk>
+
+    <EnableDefaultItems Condition="'$(_ClientSdk)' == ''">false</EnableDefaultItems>
+    <RestoreAdditionalProjectSources Condition="'$(_ClientSdk)' == 'package'">$(RestoreAdditionalProjectSources);$(ClientSdkFeed)</RestoreAdditionalProjectSources>
+
+    <OutputPath Condition="'$(ModClientOutput)' != ''">$(ModClientOutput)</OutputPath>
+    <OutputPath Condition="'$(ModClientOutput)' == '' and '$(LocalExileRoot)' != '' and '$(_ClientSdk)' != ''">$([MSBuild]::EnsureTrailingSlash('$(LocalExileRoot)'))Client\Mods\skip-campaign\</OutputPath>
+    <OutputPath Condition="'$(ModClientOutput)' == '' and '$(LocalExileRoot)' == '' and '$(_ClientSdk)' == 'hostdll'">$(MSBuildThisFileDirectory)..\..\..\..\Client\Mods\skip-campaign\</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(_ClientSdk)' != ''">
+    <!-- Compile shared contract directly into skip-campaign.Client.dll so ClientModLoader loads it cleanly in a collectible ALC. -->
+    <Compile Include="..\SkipCampaignContract.cs" Link="Shared\SkipCampaignContract.cs" />
+
+    <!-- Compiled against LocalExile.Client.Sdk only (never copied: ClientModLoadContext unifies SDK from the host). -->
+    <ProjectReference Include="$(_SdkProjectPath)" Condition="'$(_ClientSdk)' == 'project'" Private="false" />
+    <PackageReference Include="LocalExile.Client.Sdk" Version="1.5.0" Condition="'$(_ClientSdk)' == 'package'" ExcludeAssets="runtime" />
+    <Reference Include="LocalExile.Client.Sdk" Condition="'$(_ClientSdk)' == 'hostdll'">
+      <HintPath>$(_LocalHostSdkPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- Copy client assets, settings.json, and unified mod.json alongside skip-campaign.Client.dll for LECE ClientModLoader. -->
+    <None Include="..\client-assets\**" Link="client-assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\mod.json" Link="mod.json" Condition="Exists('..\mod.json')" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\settings.json" Link="settings.json" Condition="Exists('..\settings.json')" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+  <!-- Without the client SDK the build has no steps. -->
+  <PropertyGroup Condition="'$(_ClientSdk)' == ''">
+    <BuildDependsOn />
+  </PropertyGroup>
+</Project>
