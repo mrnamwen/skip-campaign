@@ -55,6 +55,22 @@
       "max": 255,
       "label": "Starting Refund Points",
       "description": "Minimum passive refund points ensured for skipped characters on first login."
+    },
+    "language": {
+      "type": "choice",
+      "default": "en",
+      "options": [
+        {
+          "value": "en",
+          "label": "English"
+        },
+        {
+          "value": "zh-Hans",
+          "label": "Simplified Chinese"
+        }
+      ],
+      "label": "Language",
+      "description": "The language of [Skip Campaign] chat replies and status (English by default)."
     }
   }
 }

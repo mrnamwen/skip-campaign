@@ -1,7 +1,7 @@
 <Project>
   <!-- LECE (LocalExile Client Extender) client plugin for skip-campaign: builds skip-campaign.Client.dll.
        Resolves LocalExile.Client.Sdk from:
-         1. ClientSdkFeed (a folder holding LocalExile.Client.Sdk.1.5.0.nupkg)
+         1. ClientSdkFeed (a folder holding LocalExile.Client.Sdk.1.6.11.nupkg)
          2. NativeModsRoot (a LocalExile-ClientExtender or legacy NativeMods checkout)
          3. LocalExile's Client/nativemods-host/LocalExile.Client.Sdk.dll (when present in this workspace)
        With none present, restore and build do nothing, so building every project under Mods/Source does not fail.
@@ -43,7 +43,7 @@
 
     <!-- Compiled against LocalExile.Client.Sdk only (never copied: ClientModLoadContext unifies SDK from the host). -->
     <ProjectReference Include="$(_SdkProjectPath)" Condition="'$(_ClientSdk)' == 'project'" Private="false" />
-    <PackageReference Include="LocalExile.Client.Sdk" Version="1.5.0" Condition="'$(_ClientSdk)' == 'package'" ExcludeAssets="runtime" />
+    <PackageReference Include="LocalExile.Client.Sdk" Version="1.6.11" Condition="'$(_ClientSdk)' == 'package'" ExcludeAssets="runtime" />
     <Reference Include="LocalExile.Client.Sdk" Condition="'$(_ClientSdk)' == 'hostdll'">
       <HintPath>$(_LocalHostSdkPath)</HintPath>
       <Private>false</Private>
