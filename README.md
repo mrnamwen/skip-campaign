@@ -51,3 +51,7 @@ Editable in Waypoint or `data/mods/skip-campaign.json`:
 ## Compatibility
 
 Targets LocalExile **0.7.3-beta**, **0.8.0-beta**, **0.9.0-beta** and **0.9.1-beta**. The optional client plugin runs on LECE `>=1.6.11 <2.0.0`. The release workflow compiles it against the LECE 1.5.0 SDK.
+
+## Language
+
+Server chat replies and notices default to English. Set the `language` setting to `zh-Hans` for Simplified Chinese, or `en` for English. When the mod has a client interface, its on-screen text follows the game client's detected language independently of this server setting.
